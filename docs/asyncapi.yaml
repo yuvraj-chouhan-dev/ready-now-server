@@ -1,0 +1,729 @@
+asyncapi: 3.0.0
+info:
+  title: ReadyNow WebSocket API
+  version: 1.0.0
+  description: |
+    WebRTC Communication Platform - WebSocket and Socket.IO API Documentation
+    
+    This API provides real-time communication capabilities for WebRTC signaling,
+    including peer-to-peer connections, room management, and chat messaging.
+    
+    ## Protocols
+    - **WebSocket (ws://)**: Native WebSocket for WebRTC signaling
+    - **Socket.IO**: Socket.IO for room-based communication and chat
+    
+    ## Authentication
+    WebSocket connections support optional JWT authentication via the 'authenticate' message.
+    
+    ## Connection URLs
+    - Development: `ws://localhost:3000` or `http://localhost:3000` (Socket.IO)
+    - Production: `wss://your-domain.com` or `https://your-domain.com` (Socket.IO)
+  contact:
+    name: ReadyNow Support
+  license:
+    name: MIT
+
+servers:
+  websocket:
+    host: localhost:3000
+    protocol: ws
+    description: WebSocket server for WebRTC signaling
+  socketio:
+    host: localhost:3000
+    protocol: socketio
+    description: Socket.IO server for room-based communication
+
+channels:
+  websocketChannel:
+    address: /
+    description: WebSocket connection endpoint
+    messages:
+      Connected:
+        $ref: '#/components/messages/Connected'
+      Authenticated:
+        $ref: '#/components/messages/Authenticated'
+      Offer:
+        $ref: '#/components/messages/Offer'
+      Answer:
+        $ref: '#/components/messages/Answer'
+      IceCandidate:
+        $ref: '#/components/messages/IceCandidate'
+      SessionJoined:
+        $ref: '#/components/messages/SessionJoined'
+      OnlineUsers:
+        $ref: '#/components/messages/OnlineUsers'
+      Error:
+        $ref: '#/components/messages/Error'
+      Authenticate:
+        $ref: '#/components/messages/Authenticate'
+      OfferSend:
+        $ref: '#/components/messages/OfferSend'
+      AnswerSend:
+        $ref: '#/components/messages/AnswerSend'
+      IceCandidateSend:
+        $ref: '#/components/messages/IceCandidateSend'
+      JoinSession:
+        $ref: '#/components/messages/JoinSession'
+      LeaveSession:
+        $ref: '#/components/messages/LeaveSession'
+
+  socketioChannel:
+    address: /socket.io
+    description: Socket.IO connection endpoint
+    messages:
+      JoinedRoom:
+        $ref: '#/components/messages/JoinedRoom'
+      UserJoined:
+        $ref: '#/components/messages/UserJoined'
+      UserLeft:
+        $ref: '#/components/messages/UserLeft'
+      RoomFull:
+        $ref: '#/components/messages/RoomFull'
+      OfferReceived:
+        $ref: '#/components/messages/OfferReceived'
+      AnswerReceived:
+        $ref: '#/components/messages/AnswerReceived'
+      IceCandidateReceived:
+        $ref: '#/components/messages/IceCandidateReceived'
+      ChatMessage:
+        $ref: '#/components/messages/ChatMessage'
+      MessageHistory:
+        $ref: '#/components/messages/MessageHistory'
+      ForceDisconnect:
+        $ref: '#/components/messages/ForceDisconnect'
+      CallNotification:
+        $ref: '#/components/messages/CallNotification'
+      JoinRoom:
+        $ref: '#/components/messages/JoinRoom'
+      CallStarted:
+        $ref: '#/components/messages/CallStarted'
+      LeaveRoom:
+        $ref: '#/components/messages/LeaveRoom'
+      OfferSendSocketIO:
+        $ref: '#/components/messages/OfferSendSocketIO'
+      AnswerSendSocketIO:
+        $ref: '#/components/messages/AnswerSendSocketIO'
+      IceCandidateSendSocketIO:
+        $ref: '#/components/messages/IceCandidateSendSocketIO'
+      ChatMessageSend:
+        $ref: '#/components/messages/ChatMessageSend'
+
+operations:
+  receiveWebSocketMessages:
+    action: receive
+    channel:
+      $ref: '#/channels/websocketChannel'
+    summary: Receive messages from WebSocket server
+    messages:
+      - $ref: '#/channels/websocketChannel/messages/Connected'
+      - $ref: '#/channels/websocketChannel/messages/Authenticated'
+      - $ref: '#/channels/websocketChannel/messages/Offer'
+      - $ref: '#/channels/websocketChannel/messages/Answer'
+      - $ref: '#/channels/websocketChannel/messages/IceCandidate'
+      - $ref: '#/channels/websocketChannel/messages/SessionJoined'
+      - $ref: '#/channels/websocketChannel/messages/OnlineUsers'
+      - $ref: '#/channels/websocketChannel/messages/Error'
+
+  sendWebSocketMessages:
+    action: send
+    channel:
+      $ref: '#/channels/websocketChannel'
+    summary: Send messages to WebSocket server
+    messages:
+      - $ref: '#/channels/websocketChannel/messages/Authenticate'
+      - $ref: '#/channels/websocketChannel/messages/OfferSend'
+      - $ref: '#/channels/websocketChannel/messages/AnswerSend'
+      - $ref: '#/channels/websocketChannel/messages/IceCandidateSend'
+      - $ref: '#/channels/websocketChannel/messages/JoinSession'
+      - $ref: '#/channels/websocketChannel/messages/LeaveSession'
+
+  receiveSocketIOMessages:
+    action: receive
+    channel:
+      $ref: '#/channels/socketioChannel'
+    summary: Receive Socket.IO events
+    messages:
+      - $ref: '#/channels/socketioChannel/messages/JoinedRoom'
+      - $ref: '#/channels/socketioChannel/messages/UserJoined'
+      - $ref: '#/channels/socketioChannel/messages/UserLeft'
+      - $ref: '#/channels/socketioChannel/messages/RoomFull'
+      - $ref: '#/channels/socketioChannel/messages/OfferReceived'
+      - $ref: '#/channels/socketioChannel/messages/AnswerReceived'
+      - $ref: '#/channels/socketioChannel/messages/IceCandidateReceived'
+      - $ref: '#/channels/socketioChannel/messages/ChatMessage'
+      - $ref: '#/channels/socketioChannel/messages/MessageHistory'
+      - $ref: '#/channels/socketioChannel/messages/ForceDisconnect'
+      - $ref: '#/channels/socketioChannel/messages/CallNotification'
+
+  sendSocketIOMessages:
+    action: send
+    channel:
+      $ref: '#/channels/socketioChannel'
+    summary: Send Socket.IO events
+    messages:
+      - $ref: '#/channels/socketioChannel/messages/JoinRoom'
+      - $ref: '#/channels/socketioChannel/messages/LeaveRoom'
+      - $ref: '#/channels/socketioChannel/messages/OfferSendSocketIO'
+      - $ref: '#/channels/socketioChannel/messages/AnswerSendSocketIO'
+      - $ref: '#/channels/socketioChannel/messages/IceCandidateSendSocketIO'
+      - $ref: '#/channels/socketioChannel/messages/ChatMessageSend'
+      - $ref: '#/channels/socketioChannel/messages/CallStarted'
+
+components:
+  messages:
+    # WebSocket Messages - Server to Client
+    Connected:
+      name: connected
+      title: Connection Established
+      summary: Sent when WebSocket connection is established
+      payload:
+        type: object
+        properties:
+          type:
+            type: string
+            const: connected
+          message:
+            type: string
+            example: WebSocket connection established
+
+    Authenticated:
+      name: authenticated
+      title: Authentication Success
+      summary: Sent after successful authentication
+      payload:
+        type: object
+        properties:
+          type:
+            type: string
+            const: authenticated
+          payload:
+            type: object
+            properties:
+              sessionId:
+                type: string
+              userId:
+                type: string
+              username:
+                type: string
+
+    Offer:
+      name: offer
+      title: WebRTC Offer
+      summary: Receive WebRTC offer from peer
+      payload:
+        type: object
+        properties:
+          type:
+            type: string
+            const: offer
+          payload:
+            type: object
+            properties:
+              sdp:
+                type: object
+                description: SDP offer
+              fromSessionId:
+                type: string
+
+    Answer:
+      name: answer
+      title: WebRTC Answer
+      summary: Receive WebRTC answer from peer
+      payload:
+        type: object
+        properties:
+          type:
+            type: string
+            const: answer
+          payload:
+            type: object
+            properties:
+              sdp:
+                type: object
+                description: SDP answer
+              fromSessionId:
+                type: string
+
+    IceCandidate:
+      name: ice-candidate
+      title: ICE Candidate
+      summary: Receive ICE candidate from peer
+      payload:
+        type: object
+        properties:
+          type:
+            type: string
+            const: ice-candidate
+          payload:
+            type: object
+            properties:
+              candidate:
+                type: object
+                description: ICE candidate
+              fromSessionId:
+                type: string
+
+    SessionJoined:
+      name: session-joined
+      title: Session Joined
+      summary: Confirmation of joining a session
+      payload:
+        type: object
+        properties:
+          type:
+            type: string
+            const: session-joined
+          payload:
+            type: object
+            properties:
+              sessionId:
+                type: string
+
+    OnlineUsers:
+      name: online-users
+      title: Online Users List
+      summary: Broadcast of online users
+      payload:
+        type: object
+        properties:
+          type:
+            type: string
+            const: online-users
+          payload:
+            type: object
+            properties:
+              users:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    userId:
+                      type: string
+                    sessionId:
+                      type: string
+                    username:
+                      type: string
+                    connectedAt:
+                      type: string
+                      format: date-time
+
+    Error:
+      name: error
+      title: Error Message
+      summary: Error notification from server
+      payload:
+        type: object
+        properties:
+          type:
+            type: string
+            const: error
+          payload:
+            type: object
+            properties:
+              error:
+                type: string
+
+    # WebSocket Messages - Client to Server
+    Authenticate:
+      name: authenticate
+      title: Authenticate Connection
+      summary: Authenticate WebSocket connection with JWT token
+      payload:
+        type: object
+        required:
+          - type
+          - payload
+        properties:
+          type:
+            type: string
+            const: authenticate
+          payload:
+            type: object
+            properties:
+              token:
+                type: string
+                description: JWT token (optional)
+              sessionId:
+                type: string
+                description: Existing session ID (optional)
+
+    OfferSend:
+      name: offer
+      title: Send WebRTC Offer
+      summary: Send WebRTC offer to peer
+      payload:
+        type: object
+        required:
+          - type
+          - payload
+        properties:
+          type:
+            type: string
+            const: offer
+          payload:
+            type: object
+            required:
+              - sdp
+            properties:
+              sdp:
+                type: object
+                description: SDP offer
+              targetSessionId:
+                type: string
+
+    AnswerSend:
+      name: answer
+      title: Send WebRTC Answer
+      summary: Send WebRTC answer to peer
+      payload:
+        type: object
+        required:
+          - type
+          - payload
+        properties:
+          type:
+            type: string
+            const: answer
+          payload:
+            type: object
+            required:
+              - sdp
+            properties:
+              sdp:
+                type: object
+                description: SDP answer
+              targetSessionId:
+                type: string
+
+    IceCandidateSend:
+      name: ice-candidate
+      title: Send ICE Candidate
+      summary: Send ICE candidate to peer
+      payload:
+        type: object
+        required:
+          - type
+          - payload
+        properties:
+          type:
+            type: string
+            const: ice-candidate
+          payload:
+            type: object
+            required:
+              - candidate
+            properties:
+              candidate:
+                type: object
+                description: ICE candidate
+              targetSessionId:
+                type: string
+
+    JoinSession:
+      name: join-session
+      title: Join Session
+      summary: Join an existing session
+      payload:
+        type: object
+        required:
+          - type
+          - payload
+        properties:
+          type:
+            type: string
+            const: join-session
+          payload:
+            type: object
+            required:
+              - sessionId
+            properties:
+              sessionId:
+                type: string
+
+    LeaveSession:
+      name: leave-session
+      title: Leave Session
+      summary: Leave current session
+      payload:
+        type: object
+        required:
+          - type
+        properties:
+          type:
+            type: string
+            const: leave-session
+          payload:
+            type: object
+
+    # Socket.IO Messages - Server to Client
+    JoinedRoom:
+      name: joined-room
+      title: Joined Room
+      summary: Confirmation of joining a room
+      payload:
+        type: object
+        properties:
+          roomId:
+            type: string
+          userId:
+            type: string
+          otherUsers:
+            type: array
+            items:
+              type: string
+            description: Socket IDs of other users in room
+
+    UserJoined:
+      name: user-joined
+      title: User Joined Room
+      summary: Notification when another user joins the room
+      payload:
+        type: string
+        description: Socket ID of the user who joined
+
+    UserLeft:
+      name: user-left
+      title: User Left Room
+      summary: Notification when a user leaves the room
+      payload:
+        type: string
+        description: Socket ID of the user who left
+
+    RoomFull:
+      name: room-full
+      title: Room Full
+      summary: Notification that the room is full (max 2 users)
+      payload:
+        type: object
+
+    OfferReceived:
+      name: offer
+      title: WebRTC Offer Received
+      summary: Receive WebRTC offer via Socket.IO
+      payload:
+        type: object
+        properties:
+          offer:
+            type: object
+            description: SDP offer
+          from:
+            type: string
+            description: Socket ID of sender
+
+    AnswerReceived:
+      name: answer
+      title: WebRTC Answer Received
+      summary: Receive WebRTC answer via Socket.IO
+      payload:
+        type: object
+        properties:
+          answer:
+            type: object
+            description: SDP answer
+          from:
+            type: string
+            description: Socket ID of sender
+
+    IceCandidateReceived:
+      name: ice-candidate
+      title: ICE Candidate Received
+      summary: Receive ICE candidate via Socket.IO
+      payload:
+        type: object
+        properties:
+          candidate:
+            type: object
+            description: ICE candidate
+          from:
+            type: string
+            description: Socket ID of sender
+
+    ChatMessage:
+      name: chat-message
+      title: Chat Message
+      summary: Receive chat message
+      payload:
+        type: object
+        properties:
+          message:
+            type: string
+          from:
+            type: string
+            description: User ID or socket ID of sender
+
+    MessageHistory:
+      name: message-history
+      title: Message History
+      summary: Receive stored messages when joining a room
+      payload:
+        type: array
+        items:
+          type: object
+          properties:
+            message:
+              type: string
+            from:
+              type: string
+            timestamp:
+              type: number
+
+    ForceDisconnect:
+      name: force-disconnect
+      title: Force Disconnect
+      summary: Server forces disconnection (e.g., due to reconnection)
+      payload:
+        type: object
+        properties:
+          reason:
+            type: string
+            example: reconnected
+
+    CallNotification:
+      name: call-notification
+      title: Call Notification
+      summary: Notification when a call is started in the room
+      payload:
+        type: object
+        properties:
+          type:
+            type: string
+            example: call-started
+          from:
+            type: string
+            description: User ID or socket ID of the user who started the call
+          message:
+            type: string
+            example: Call has started
+
+    # Socket.IO Messages - Client to Server
+    JoinRoom:
+      name: join-room
+      title: Join Room
+      summary: Join a specific room
+      payload:
+        type: object
+        required:
+          - roomId
+        properties:
+          roomId:
+            type: string
+          userId:
+            type: string
+            description: Optional user ID for reconnection handling
+
+    LeaveRoom:
+      name: leave-room
+      title: Leave Room
+      summary: Leave current room
+      payload:
+        type: object
+
+    OfferSendSocketIO:
+      name: offer
+      title: Send WebRTC Offer
+      summary: Send WebRTC offer to peer via Socket.IO
+      payload:
+        type: object
+        required:
+          - offer
+          - to
+        properties:
+          offer:
+            type: object
+            description: SDP offer
+          to:
+            type: string
+            description: Socket ID of recipient
+
+    AnswerSendSocketIO:
+      name: answer
+      title: Send WebRTC Answer
+      summary: Send WebRTC answer to peer via Socket.IO
+      payload:
+        type: object
+        required:
+          - answer
+          - to
+        properties:
+          answer:
+            type: object
+            description: SDP answer
+          to:
+            type: string
+            description: Socket ID of recipient
+
+    IceCandidateSendSocketIO:
+      name: ice-candidate
+      title: Send ICE Candidate
+      summary: Send ICE candidate to peer via Socket.IO
+      payload:
+        type: object
+        required:
+          - candidate
+          - to
+        properties:
+          candidate:
+            type: object
+            description: ICE candidate
+          to:
+            type: string
+            description: Socket ID of recipient
+
+    ChatMessageSend:
+      name: chat-message
+      title: Send Chat Message
+      summary: Send a chat message
+      payload:
+        type: object
+        required:
+          - message
+        properties:
+          message:
+            type: string
+          to:
+            type: string
+            description: Socket ID of specific recipient (optional)
+          roomId:
+            type: string
+            description: Room ID for broadcast
+          userId:
+            type: string
+            description: Sender user ID
+
+    CallStarted:
+      name: call-started
+      title: Call Started
+      summary: Notify room that a call has started
+      payload:
+        type: object
+        required:
+          - roomId
+        properties:
+          roomId:
+            type: string
+            description: Room ID where the call is starting
+          userId:
+            type: string
+            description: User ID of the user starting the call
+
+  schemas:
+    SDP:
+      type: object
+      description: Session Description Protocol object
+      properties:
+        type:
+          type: string
+          enum: [offer, answer]
+        sdp:
+          type: string
+
+    ICECandidate:
+      type: object
+      description: ICE candidate object
+      properties:
+        candidate:
+          type: string
+        sdpMLineIndex:
+          type: number
+        sdpMid:
+          type: string

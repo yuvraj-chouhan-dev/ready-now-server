@@ -1,0 +1,8 @@
+node_modules/
+coverage/
+dist/
+build/
+*.min.js
+.husky/
+test-config.js
+run-checks.bat

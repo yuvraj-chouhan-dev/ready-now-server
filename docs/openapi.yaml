@@ -1,0 +1,635 @@
+openapi: 3.0.3
+info:
+  title: ReadyNow Server API
+  description: |
+    WebRTC Communication Platform - Backend Server API
+    
+    This API provides endpoints for managing WebRTC video chat sessions, agent management,
+    conversation handling, routing, analytics, and authentication.
+    
+    ## Authentication
+    Most endpoints require JWT authentication. Include the token in the Authorization header:
+    ```
+    Authorization: Bearer <your-jwt-token>
+    ```
+    
+    ## Base URL
+    - Development: `http://localhost:3000`
+    - Production: `https://your-domain.com`
+  version: 1.0.0
+  contact:
+    name: ReadyNow Support
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: https://localhost:3000
+    description: Development server (HTTPS)
+
+tags:
+  - name: Health
+    description: Health check endpoints
+  - name: Authentication
+    description: JWT token management
+  - name: Agents
+    description: Agent management and availability
+  - name: Conversations
+    description: Customer-agent conversation management
+  - name: Routing
+    description: Call routing and management
+  - name: Analytics
+    description: Analytics and metrics
+  - name: Agent Assist
+    description: Agent assistance features
+  - name: Signaling
+    description: WebRTC signaling endpoints
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    Agent:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        name:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+          enum: [offline, available, busy, away]
+        skills:
+          type: array
+          items:
+            type: string
+        rating:
+          type: number
+        maxConcurrentSessions:
+          type: integer
+
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: string
+        customerId:
+          type: string
+        customerName:
+          type: string
+        agentId:
+          type: string
+        type:
+          type: string
+          enum: [chat, voice, video, screenshare]
+        status:
+          type: string
+          enum: [waiting, active, ended]
+        messages:
+          type: array
+          items:
+            type: object
+
+paths:
+  /health:
+    get:
+      tags:
+        - Health
+      summary: Health check
+      responses:
+        '200':
+          description: Server is healthy
+
+  /api/auth/token:
+    post:
+      tags:
+        - Authentication
+      summary: Generate JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - userId
+              properties:
+                userId:
+                  type: string
+                username:
+                  type: string
+                role:
+                  type: string
+      responses:
+        '200':
+          description: Token generated
+
+  /api/auth/verify:
+    post:
+      tags:
+        - Authentication
+      summary: Verify JWT token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+              properties:
+                token:
+                  type: string
+      responses:
+        '200':
+          description: Token is valid
+
+  /api/agents/availability:
+    get:
+      tags:
+        - Agents
+      summary: Check agent availability
+      responses:
+        '200':
+          description: Agent availability status
+
+  /api/agents:
+    get:
+      tags:
+        - Agents
+      summary: Get all agents
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of agents
+    post:
+      tags:
+        - Agents
+      summary: Create agent
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+                - userId
+                - name
+                - email
+      responses:
+        '201':
+          description: Agent created
+
+  /api/agents/available:
+    get:
+      tags:
+        - Agents
+      summary: Get available agents
+      parameters:
+        - in: query
+          name: skills
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of available agents
+
+  /api/agents/{agentId}:
+    get:
+      tags:
+        - Agents
+      summary: Get agent by ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agentId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Agent details
+    delete:
+      tags:
+        - Agents
+      summary: Delete agent
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agentId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Agent deleted
+
+  /api/agents/{agentId}/status:
+    put:
+      tags:
+        - Agents
+      summary: Update agent status
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agentId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [offline, available, busy, away]
+      responses:
+        '200':
+          description: Status updated
+
+  /api/agents/find-best:
+    post:
+      tags:
+        - Agents
+      summary: Find best available agent
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                skills:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Best agent found
+
+  /api/conversations:
+    post:
+      tags:
+        - Conversations
+      summary: Create conversation
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - customerId
+                - customerName
+                - type
+      responses:
+        '201':
+          description: Conversation created
+
+  /api/conversations/{conversationId}:
+    get:
+      tags:
+        - Conversations
+      summary: Get conversation details
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: conversationId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Conversation details
+
+  /api/conversations/{conversationId}/messages:
+    get:
+      tags:
+        - Conversations
+      summary: Get conversation messages
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: conversationId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Conversation messages
+    post:
+      tags:
+        - Conversations
+      summary: Send message
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: conversationId
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Message sent
+
+  /api/routing:
+    post:
+      tags:
+        - Routing
+      summary: Route a new call
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Call routed
+
+  /api/routing/active:
+    get:
+      tags:
+        - Routing
+      summary: Get all active calls
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Active calls list
+
+  /api/routing/{callId}:
+    get:
+      tags:
+        - Routing
+      summary: Get call status
+      parameters:
+        - in: path
+          name: callId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Call status
+
+  /api/routing/{callId}/status:
+    put:
+      tags:
+        - Routing
+      summary: Update call status
+      parameters:
+        - in: path
+          name: callId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Status updated
+
+  /api/routing/{callId}/end:
+    post:
+      tags:
+        - Routing
+      summary: End a call
+      parameters:
+        - in: path
+          name: callId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Call ended
+
+  /api/analytics/queue-event:
+    post:
+      tags:
+        - Analytics
+      summary: Log a queue event
+      responses:
+        '200':
+          description: Event logged
+
+  /api/analytics/calls:
+    get:
+      tags:
+        - Analytics
+      summary: Get call analytics
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Call analytics
+
+  /api/analytics/sessions:
+    get:
+      tags:
+        - Analytics
+      summary: Get session analytics
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Session analytics
+
+  /api/analytics/health:
+    get:
+      tags:
+        - Analytics
+      summary: Get system health metrics
+      responses:
+        '200':
+          description: System health
+
+  /api/agent-assist:
+    post:
+      tags:
+        - Agent Assist
+      summary: Agent assist endpoint
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Assist response
+
+  /api/agent-assist/status/{agentId}:
+    get:
+      tags:
+        - Agent Assist
+      summary: Get agent status
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: agentId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Agent status
+
+  /api/signaling/user-id:
+    post:
+      tags:
+        - Signaling
+      summary: Get or create user ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - clientId
+              properties:
+                clientId:
+                  type: string
+      responses:
+        '200':
+          description: User ID assigned
+
+  /api/signaling/pairing:
+    get:
+      tags:
+        - Signaling
+      summary: Get pairing information
+      responses:
+        '200':
+          description: Pairing info
+
+  /api/signaling/room/{roomId}/status:
+    get:
+      tags:
+        - Signaling
+      summary: Get room status
+      parameters:
+        - in: path
+          name: roomId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Room status
+
+  /api/signaling/rooms:
+    get:
+      tags:
+        - Signaling
+      summary: Get all active rooms
+      responses:
+        '200':
+          description: Rooms list
+
+  /api/signaling/messages/{roomId}:
+    get:
+      tags:
+        - Signaling
+      summary: Get messages for a room
+      parameters:
+        - in: path
+          name: roomId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Messages list
+
+  /api/signaling/messages:
+    post:
+      tags:
+        - Signaling
+      summary: Save a message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - roomId
+                - message
+      responses:
+        '200':
+          description: Message saved
+
+  /api/signaling/room/validate-join:
+    post:
+      tags:
+        - Signaling
+      summary: Validate user can join room
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - roomId
+      responses:
+        '200':
+          description: Validation result
+
+  /api/signaling/user/{userId}/connections:
+    get:
+      tags:
+        - Signaling
+      summary: Get user's active connections
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User connections
+
+  /api/signaling/status:
+    get:
+      tags:
+        - Signaling
+      summary: Check connection status
+      responses:
+        '200':
+          description: Connection status

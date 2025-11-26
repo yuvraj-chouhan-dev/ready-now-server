@@ -1,0 +1,44 @@
+services:
+  signaling-server:
+    build: .
+    container_name: signaling-server
+    ports:
+      - "8080:8080"
+    environment:
+      # Core server settings
+      - NODE_ENV=production
+      - PORT=8080
+      # CORS / allowed origins (adjust for your frontend)
+      - ALLOWED_ORIGINS=http://localhost:8080,http://localhost:5173
+      # JWT / security
+      - JWT_SECRET=2317762d0d7d2ed476333b0a557d72bc7e9a7f86564501b6800e0fb6d8c8f3c61d7f62c1bb5763edd2e6829b95377bea94ae566f4d8302116e8178e24a4be0bb
+      # SSL (leave disabled for local dev behind reverse proxy)
+      - SSL_ENABLED=true
+      # TURN / CoTURN integration
+      - TURN_SERVER_URL=turn:coturn:3478
+      - TURN_USERNAME=demo
+      - TURN_CREDENTIAL=demo
+    depends_on:
+      - redis
+      - coturn
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+
+  coturn:
+    image: instrumentisto/coturn
+    container_name: coturn
+    restart: unless-stopped
+    ports:
+      - "3478:3478/udp"
+      - "3478:3478/tcp"
+    environment:
+      - TURN_SERVER_NAME=localhost
+      - TURN_REALM=localhost
+      - TURN_USER=demo:demo
+      - TURN_NO_TLS=1
+      - TURN_NO_DTLS=1

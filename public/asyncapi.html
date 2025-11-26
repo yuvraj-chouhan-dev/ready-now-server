@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReadyNow WebRTC Signaling API - AsyncAPI Documentation</title>
+    <link rel="stylesheet" href="/asyncapi-assets/styles/default.min.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        .header {
+            background: #1e293b;
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+        .header p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        .nav-links {
+            margin-top: 1rem;
+        }
+        .nav-links a {
+            color: #60a5fa;
+            text-decoration: none;
+            margin-right: 1.5rem;
+            font-size: 0.9rem;
+        }
+        .nav-links a:hover {
+            color: #93c5fd;
+        }
+        #asyncapi-container {
+            padding: 0;
+        }
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 400px;
+            font-size: 1.2rem;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔌 ReadyNow WebRTC Signaling API</h1>
+        <p>Socket.IO and WebSocket event documentation for real-time communication</p>
+        <div class="nav-links">
+            <a href="/">← Back to Home</a>
+            <a href="/api-docs">REST API Docs (Swagger)</a>
+            <a href="/asyncapi-docs">WebSocket API Docs (AsyncAPI)</a>
+        </div>
+    </div>
+    <div id="asyncapi-container">
+        <div class="loading">Loading AsyncAPI documentation...</div>
+    </div>
+
+    <!-- Load React and ReactDOM first (required dependencies for AsyncAPI component) -->
+    <script crossorigin src="/react-assets/react/react.production.min.js"></script>
+    <script crossorigin src="/react-assets/react-dom/react-dom.production.min.js"></script>
+    
+    <!-- Load AsyncAPI React Component -->
+    <script src="/asyncapi-assets/browser/index.js"></script>
+    <script>
+        // Fetch the AsyncAPI spec and render it
+        fetch('/asyncapi-spec')
+            .then(response => response.text())
+            .then(spec => {
+                const container = document.getElementById('asyncapi-container');
+                container.innerHTML = '';
+                
+                // Use React and ReactDOM to render the AsyncAPI component
+                const config = {
+                    show: {
+                        sidebar: true,
+                        info: true,
+                        servers: true,
+                        operations: true,
+                        messages: true,
+                        schemas: true,
+                        errors: true,
+                    },
+                    sidebar: {
+                        showOperations: 'byDefault',
+                    },
+                };
+                
+                // Create React element using the AsyncApiComponent
+                const element = React.createElement(AsyncApiComponent.default || AsyncApiComponent, {
+                    schema: spec,
+                    config: config
+                });
+                
+                // Render using ReactDOM
+                const root = ReactDOM.createRoot(container);
+                root.render(element);
+            })
+            .catch(error => {
+                console.error('Error loading AsyncAPI spec:', error);
+                document.getElementById('asyncapi-container').innerHTML = 
+                    '<div class="loading" style="color: #ef4444;">Error loading AsyncAPI specification. Check console for details.</div>';
+            });
+    </script>
+</body>
+</html>

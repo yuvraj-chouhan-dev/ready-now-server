@@ -1,0 +1,62 @@
+{
+  "name": "readynow-server",
+  "version": "1.0.0",
+  "description": "ReadyNow WebRTC Communication Platform - Backend Server",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "test": "jest --coverage",
+    "test:watch": "jest --watch",
+    "lint": "eslint . --ext .js --max-warnings 100",
+    "lint:fix": "eslint . --ext .js --fix",
+    "format": "prettier --write \"**/*.{js,json,md}\"",
+    "format:check": "prettier --check \"**/*.{js,json,md}\"",
+    "precommit": "npm run lint && npm run format:check && npm test",
+    "generate-token": "node scripts/generate-token.js",
+    "generate-certs": "node -e \"require('child_process').execSync(process.platform === 'win32' ? 'scripts\\\\generate-certs.bat' : 'bash scripts/generate-certs.sh', {stdio: 'inherit'})\"",
+    "docs:openapi": "echo Visit https://editor.swagger.io/ and import docs/openapi.yaml",
+    "docs:asyncapi": "echo Visit https://studio.asyncapi.com/ and import docs/asyncapi.yaml",
+    "docs:serve": "echo Install swagger-ui-express and yamljs to serve docs locally"
+  },
+  "keywords": [
+    "webrtc",
+    "signaling",
+    "communication",
+    "nodejs"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@asyncapi/react-component": "^2.6.5",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "helmet": "^7.1.0",
+    "js-yaml": "^4.1.1",
+    "jsonwebtoken": "^9.0.2",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "socket.io": "^4.8.1",
+    "swagger-jsdoc": "^6.2.8",
+    "swagger-ui-express": "^5.0.1",
+    "uuid": "^9.0.1",
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.11",
+    "eslint": "^8.56.0",
+    "eslint-config-airbnb-base": "^15.0.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.1",
+    "husky": "^8.0.3",
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.2",
+    "prettier": "^3.1.1"
+  }
+}

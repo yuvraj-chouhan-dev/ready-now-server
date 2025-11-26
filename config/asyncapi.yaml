@@ -1,0 +1,395 @@
+asyncapi: 2.0.0
+info:
+  title: ReadyNow WebRTC Signaling API
+  version: 1.0.0
+  description: |
+    Socket.IO and WebSocket signaling events for WebRTC communication platform.
+    This API handles real-time peer-to-peer connection establishment, ICE candidate exchange,
+    and chat messaging for video/audio calls.
+  contact:
+    name: API Support
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  production:
+    url: ws://localhost:3000
+    protocol: socketio
+    description: Socket.IO server for WebRTC signaling
+  websocket:
+    url: ws://localhost:3000
+    protocol: ws
+    description: WebSocket server for WebRTC signaling
+
+channels:
+  /:
+    description: Main Socket.IO namespace
+    subscribe:
+      summary: Receive events from server
+      message:
+        oneOf:
+          - $ref: '#/components/messages/JoinedRoom'
+          - $ref: '#/components/messages/UserJoined'
+          - $ref: '#/components/messages/UserLeft'
+          - $ref: '#/components/messages/Offer'
+          - $ref: '#/components/messages/Answer'
+          - $ref: '#/components/messages/IceCandidate'
+          - $ref: '#/components/messages/ChatMessage'
+          - $ref: '#/components/messages/RoomFull'
+          - $ref: '#/components/messages/CallNotification'
+          - $ref: '#/components/messages/ForceDisconnect'
+    publish:
+      summary: Send events to server
+      message:
+        oneOf:
+          - $ref: '#/components/messages/JoinRoom'
+          - $ref: '#/components/messages/LeaveRoom'
+          - $ref: '#/components/messages/SendOffer'
+          - $ref: '#/components/messages/SendAnswer'
+          - $ref: '#/components/messages/SendIceCandidate'
+          - $ref: '#/components/messages/SendChatMessage'
+          - $ref: '#/components/messages/CallStarted'
+
+components:
+  messages:
+    # Client -> Server Events
+    JoinRoom:
+      name: join-room
+      title: Join Room
+      summary: Join a video call room
+      payload:
+        type: object
+        properties:
+          roomId:
+            type: string
+            description: Unique room identifier
+            example: room-123
+          userId:
+            type: string
+            description: User identifier
+            example: user-456
+        required:
+          - roomId
+          - userId
+
+    LeaveRoom:
+      name: leave-room
+      title: Leave Room
+      summary: Leave the current room
+      payload:
+        type: object
+        properties:
+          roomId:
+            type: string
+            description: Room identifier to leave (optional; defaults to current room)
+
+    SendOffer:
+      name: offer
+      title: Send WebRTC Offer
+      summary: Send WebRTC offer to establish peer connection
+      payload:
+        type: object
+        properties:
+          offer:
+            type: object
+            description: WebRTC SDP offer
+            properties:
+              type:
+                type: string
+                enum: [offer]
+              sdp:
+                type: string
+                description: Session Description Protocol
+          to:
+            type: string
+            description: Target socket ID
+        required:
+          - offer
+          - to
+
+    SendAnswer:
+      name: answer
+      title: Send WebRTC Answer
+      summary: Send WebRTC answer in response to an offer
+      payload:
+        type: object
+        properties:
+          answer:
+            type: object
+            description: WebRTC SDP answer
+            properties:
+              type:
+                type: string
+                enum: [answer]
+              sdp:
+                type: string
+                description: Session Description Protocol
+          to:
+            type: string
+            description: Target socket ID
+        required:
+          - answer
+          - to
+
+    SendIceCandidate:
+      name: ice-candidate
+      title: Send ICE Candidate
+      summary: Send ICE candidate for NAT traversal
+      payload:
+        type: object
+        properties:
+          candidate:
+            type: object
+            description: ICE candidate information
+            properties:
+              candidate:
+                type: string
+              sdpMLineIndex:
+                type: number
+              sdpMid:
+                type: string
+          to:
+            type: string
+            description: Target socket ID
+        required:
+          - candidate
+          - to
+
+    SendChatMessage:
+      name: chat-message
+      title: Send Chat Message
+      summary: Send a text message in the room
+      payload:
+        type: object
+        properties:
+          message:
+            type: string
+            description: Message content
+          to:
+            type: string
+            description: Target user (optional)
+          roomId:
+            type: string
+            description: Room identifier
+          userId:
+            type: string
+            description: Sender user ID
+        required:
+          - message
+          - roomId
+
+    CallStarted:
+      name: call-started
+      title: Call Started
+      summary: Notify that a call has started
+      payload:
+        type: object
+        properties:
+          roomId:
+            type: string
+            description: Room identifier
+          userId:
+            type: string
+            description: User who started the call
+        required:
+          - roomId
+          - userId
+
+    # Server -> Client Events
+    JoinedRoom:
+      name: joined-room
+      title: Joined Room
+      summary: Confirmation that user joined the room
+      payload:
+        type: object
+        properties:
+          roomId:
+            type: string
+            description: Room identifier
+          userId:
+            type: string
+            description: Your socket ID
+          otherUsers:
+            type: array
+            items:
+              type: string
+            description: List of other user socket IDs in the room
+
+    UserJoined:
+      name: user-joined
+      title: User Joined
+      summary: Another user joined the room
+      payload:
+        type: string
+        description: Socket ID of the user who joined
+
+    UserLeft:
+      name: user-left
+      title: User Left
+      summary: A user left the room
+      payload:
+        type: string
+        description: Socket ID of the user who left
+
+    Offer:
+      name: offer
+      title: Receive WebRTC Offer
+      summary: Receive WebRTC offer from another peer
+      payload:
+        type: object
+        properties:
+          offer:
+            type: object
+            description: WebRTC SDP offer
+          from:
+            type: string
+            description: Sender socket ID
+
+    Answer:
+      name: answer
+      title: Receive WebRTC Answer
+      summary: Receive WebRTC answer from another peer
+      payload:
+        type: object
+        properties:
+          answer:
+            type: object
+            description: WebRTC SDP answer
+          from:
+            type: string
+            description: Sender socket ID
+
+    IceCandidate:
+      name: ice-candidate
+      title: Receive ICE Candidate
+      summary: Receive ICE candidate from another peer
+      payload:
+        type: object
+        properties:
+          candidate:
+            type: object
+            description: ICE candidate information
+          from:
+            type: string
+            description: Sender socket ID
+
+    ChatMessage:
+      name: chat-message
+      title: Receive Chat Message
+      summary: Receive a chat message
+      payload:
+        type: object
+        properties:
+          message:
+            type: string
+            description: Message content
+          from:
+            type: string
+            description: Sender user ID
+          timestamp:
+            type: number
+            description: Unix timestamp
+
+    RoomFull:
+      name: room-full
+      title: Room Full
+      summary: Room has reached maximum capacity (2 users)
+      payload:
+        type: object
+        properties: {}
+
+    CallNotification:
+      name: call-notification
+      title: Call Notification
+      summary: Notification about call events
+      payload:
+        type: object
+        properties:
+          type:
+            type: string
+            enum: [call-started]
+          from:
+            type: string
+            description: User who triggered the event
+          message:
+            type: string
+            description: Notification message
+
+    ForceDisconnect:
+      name: force-disconnect
+      title: Force Disconnect
+      summary: User is being disconnected (e.g., reconnected from another device)
+      payload:
+        type: object
+        properties:
+          reason:
+            type: string
+            description: Reason for disconnection
+            example: reconnected
+
+  # WebSocket Protocol Messages
+  schemas:
+    WebSocketAuthenticate:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [authenticate]
+        payload:
+          type: object
+          properties:
+            token:
+              type: string
+              description: JWT authentication token
+            sessionId:
+              type: string
+              description: Existing session ID (optional)
+
+    WebSocketOffer:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [offer]
+        payload:
+          type: object
+          properties:
+            sdp:
+              type: string
+              description: Session Description Protocol
+            targetSessionId:
+              type: string
+              description: Target session ID
+
+    WebSocketAnswer:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [answer]
+        payload:
+          type: object
+          properties:
+            sdp:
+              type: string
+              description: Session Description Protocol
+            targetSessionId:
+              type: string
+              description: Target session ID
+
+    WebSocketIceCandidate:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [ice-candidate]
+        payload:
+          type: object
+          properties:
+            candidate:
+              type: object
+              description: ICE candidate
+            targetSessionId:
+              type: string
+              description: Target session ID
